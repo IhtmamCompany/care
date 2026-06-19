@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>بوابة الشكاوى والاقتراحات - اهتمام للاتصالات</title>
+    <!-- Google Fonts: Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for beautiful icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            gold: '#F5C200',      /* الذهبي الرسمي من شعار اهتمام */
+                            goldHover: '#D4A600',
+                            grayDark: '#3A3A3A',   /* الرمادي الغامق الفاخر */
+                            grayLight: '#7A7A7A',  /* الرمادي الفاتح للتفاصيل */
+                            bgLight: '#FCFAEE',    /* خلفية هادئة مائلة للذهبي المطفي */
+                            success: '#25D366',    /* لون واتساب المعتمد */
+                            danger: '#EF4444'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #FAF7ED 0%, #FFFFFF 100%);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .step-transition {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .complaint-card {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .complaint-card-active {
+            border-color: #F5C200;
+            background-color: rgba(245, 194, 0, 0.08);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px -5px rgba(245, 194, 0, 0.25);
+        }
+        textarea::-webkit-scrollbar {
+            width: 6px;
+        }
+        textarea::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 8px;
+        }
+        textarea::-webkit-scrollbar-thumb {
+            background: #D4A600;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-brand-grayDark antialiased">
+
+    <header class="bg-white shadow-sm border-b border-gray-100 py-3 sm:py-4 sticky top-0 z-50">
+        <div class="max-w-5xl mx-auto px-4 flex flex-row justify-between items-center gap-2">
+            <div class="flex items-center gap-2">
+                <!-- Brand Logo from Imgur with fallback -->
+                <img src="https://i.imgur.com/XnZJgog.png" alt="شعار اهتمام للاتصالات" class="h-12 sm:h-16 object-contain" onerror="this.onerror=null; this.src='https://placehold.co/200x80/FAF7ED/3A3A3A?text=Ihtemam+Care';">
+            </div>
+            <div class="text-right">
+                <span class="text-[10px] sm:text-xs bg-brand-gold/10 text-brand-grayDark px-2 sm:px-3 py-1 rounded-full font-bold border border-brand-gold/30 flex items-center gap-1">
+                    <i class="fa-solid fa-shield-heart text-brand-gold"></i>
+                    نسعد بخدمتكم كلياً
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-4xl w-full mx-auto px-3 sm:px-6 py-6 sm:py-8">
+        
+        <!-- Welcome Section -->
+        <div class="text-center mb-6 sm:mb-8">
+            <h1 class="text-xl sm:text-3xl font-extrabold text-brand-grayDark tracking-tight">صوتك مسموع.. لأنك محلّ <span class="text-brand-gold relative inline-block">اهتمامنا<span class="absolute bottom-1 left-0 w-full h-2 bg-brand-gold/20 -z-10 rounded"></span></span></h1>
+            <p class="text-brand-grayLight mt-2 text-xs sm:text-base max-w-lg mx-auto px-2">
+                نحن نؤمن بأن رضاكم هو سر نجاح "اهتمام للاتصالات". شاركنا تفاصيل شكواك أو مقترحك وسيقوم فريق الإشراف المختص بحله فوراً.
+            </p>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="mb-6 sm:mb-8 max-w-2xl mx-auto px-2">
+            <div class="flex justify-between items-center relative">
+                <!-- Connector Line Behind -->
+                <div class="absolute left-0 right-0 top-1/2 h-0.5 bg-gray-200 -translate-y-1/2 -z-10"></div>
+                <!-- Dynamic Progress Line -->
+                <div id="progress-line" class="absolute left-0 right-0 top-1/2 h-0.5 bg-brand-gold -translate-y-1/2 -z-10 step-transition" style="width: 0%;"></div>
+
+                <!-- Step 1 Dot -->
+                <div class="flex flex-col items-center">
+                    <div id="step-dot-1" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-brand-gold text-white flex items-center justify-center font-bold text-xs sm:text-sm shadow-md border-2 sm:border-4 border-white step-transition">
+                        1
+                    </div>
+                    <span id="step-lbl-1" class="text-[10px] sm:text-xs mt-2 font-bold text-brand-grayDark">البيانات</span>
+                </div>
+
+                <!-- Step 2 Dot -->
+                <div class="flex flex-col items-center">
+                    <div id="step-dot-2" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gray-200 text-brand-grayLight flex items-center justify-center font-bold text-xs sm:text-sm shadow border-2 sm:border-4 border-white step-transition">
+                        2
+                    </div>
+                    <span id="step-lbl-2" class="text-[10px] sm:text-xs mt-2 font-medium text-brand-grayLight">التصنيف</span>
+                </div>
+
+                <!-- Step 3 Dot -->
+                <div class="flex flex-col items-center">
+                    <div id="step-dot-3" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gray-200 text-brand-grayLight flex items-center justify-center font-bold text-xs sm:text-sm shadow border-2 sm:border-4 border-white step-transition">
+                        3
+                    </div>
+                    <span id="step-lbl-3" class="text-[10px] sm:text-xs mt-2 font-medium text-brand-grayLight">التفاصيل</span>
+                </div>
+
+                <!-- Step 4 Dot -->
+                <div class="flex flex-col items-center">
+                    <div id="step-dot-4" class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gray-200 text-brand-grayLight flex items-center justify-center font-bold text-xs sm:text-sm shadow border-2 sm:border-4 border-white step-transition">
+                        4
+                    </div>
+                    <span id="step-lbl-4" class="text-[10px] sm:text-xs mt-2 font-medium text-brand-grayLight">المراجعة</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-lg border border-gray-100 p-4 sm:p-8 md:p-10 relative overflow-hidden">
+            <form id="complaintForm" onsubmit="return false;">
+                
+                <!-- ================== STEP 1: Customer Details ================== -->
+                <div id="step-container-1" class="step-transition">
+                    <div class="mb-5 sm:mb-6">
+                        <h2 class="text-base sm:text-lg font-bold text-brand-grayDark flex items-center gap-2 mb-1">
+                            <span class="w-6 h-6 sm:w-7 sm:h-7 bg-brand-gold/15 text-brand-gold rounded-full flex items-center justify-center text-xs sm:text-sm">
+                                <i class="fa-solid fa-user-gear"></i>
+                            </span>
+                            البيانات الأساسية للتواصل ومتابعة الطلب
+                        </h2>
+                        <p class="text-xs text-brand-grayLight mr-0 sm:mr-9">يرجى إدخال بياناتك بدقة لتمكين مشرفينا من مراجعة طلبك والتواصل معك فوراً.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 mr-0 sm:mr-9">
+                        <!-- Full Name Input -->
+                        <div class="space-y-1 sm:space-y-2">
+                            <label class="block text-xs sm:text-sm font-bold text-brand-grayDark" for="customerName">الاسم الكامل <span class="text-brand-danger">*</span></label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-brand-grayLight">
+                                    <i class="fa-solid fa-user text-xs sm:text-sm"></i>
+                                </span>
+                                <input type="text" id="customerName" required placeholder="مثال: عبدالله الودعاني" 
+                                       class="w-full pr-9 sm:pr-10 pl-3 py-2.5 sm:py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold outline-none transition duration-150 text-xs sm:text-sm">
+                            </div>
+                        </div>
+
+                        <!-- Phone Number Input -->
+                        <div class="space-y-1 sm:space-y-2">
+                            <label class="block text-xs sm:text-sm font-bold text-brand-grayDark" for="customerPhone">رقم الجوال <span class="text-brand-danger">*</span></label>
+                            <div class="relative" dir="ltr">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-brand-grayLight">
+                                    <i class="fa-solid fa-mobile-screen-button text-xs sm:text-sm"></i>
+                                </span>
+                                <input type="tel" id="customerPhone" required placeholder="05xxxxxxxx" dir="rtl"
+                                       class="w-full pl-9 sm:pl-10 pr-3 py-2.5 sm:py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold outline-none transition duration-150 text-xs sm:text-sm text-right">
+                            </div>
+                            <span class="text-[10px] text-brand-grayLight block mt-1">رقم الجوال المرتبط بطلبك أو حسابك على المتجر</span>
+                        </div>
+
+                        <!-- Order Number Input -->
+                        <div class="space-y-1 sm:space-y-2 md:col-span-2">
+                            <label class="block text-xs sm:text-sm font-bold text-brand-grayDark" for="orderNumber">رقم الطلب بالمتجر (اختياري)</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-brand-grayLight">
+                                    <i class="fa-solid fa-receipt text-xs sm:text-sm"></i>
+                                </span>
+                                <input type="text" id="orderNumber" placeholder="مثال: 10543 (إذا كان الأمر يتعلق بطلب قمت بشرائه)" 
+                                       class="w-full pr-9 sm:pr-10 pl-3 py-2.5 sm:py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold outline-none transition duration-150 text-xs sm:text-sm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================== STEP 2: Complaint Type Selection ================== -->
+                <div id="step-container-2" class="step-transition hidden">
+                    <div class="mb-5 sm:mb-6">
+                        <h2 class="text-base sm:text-lg font-bold text-brand-grayDark flex items-center gap-2 mb-1">
+                            <span class="w-6 h-6 sm:w-7 sm:h-7 bg-brand-gold/15 text-brand-gold rounded-full flex items-center justify-center text-xs sm:text-sm">
+                                <i class="fa-solid fa-tags"></i>
+                            </span>
+                            حدد تصنيف الشكوى
+                        </h2>
+                        <p class="text-xs text-brand-grayLight mr-0 sm:mr-9">يساعدنا هذا التصنيف في توجيه شكواك للمشرف والمسؤول المختص بشكل عاجل.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mr-0 sm:mr-9 mb-4">
+                        <!-- Option 1: Shipping and Delivery -->
+                        <div data-category="شحن وتوصيل" 
+                             class="complaint-selection-card complaint-card p-3 sm:p-4 border border-gray-200 rounded-xl cursor-pointer hover:border-brand-gold/50 transition duration-150 flex items-start gap-2.5 sm:gap-3 bg-brand-bgLight/30">
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-blue-50 text-blue-500 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-truck-fast text-base sm:text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xs sm:text-sm text-brand-grayDark">مشكلة في الشحن أو التوصيل</h3>
+                                <p class="text-[10px] sm:text-xs text-brand-grayLight mt-1">تأخر الشحنات، تتبع غير واضح، أو استلام لعنوان خاطئ.</p>
+                            </div>
+                        </div>
+
+                        <!-- Option 2: Defective/Damaged product -->
+                        <div data-category="منتج تالف أو خاطئ" 
+                             class="complaint-selection-card complaint-card p-3 sm:p-4 border border-gray-200 rounded-xl cursor-pointer hover:border-brand-gold/50 transition duration-150 flex items-start gap-2.5 sm:gap-3 bg-brand-bgLight/30">
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-red-50 text-red-500 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-box-open text-base sm:text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xs sm:text-sm text-brand-grayDark">منتج تالف، معيب أو خاطئ</h3>
+                                <p class="text-[10px] sm:text-xs text-brand-grayLight mt-1">استلام منتج به خلل مصنعي، كسر، أو منتج مغاير للطلب.</p>
+                            </div>
+                        </div>
+
+                        <!-- Option 3: Payment/Refund -->
+                        <div data-category="الدفع والاسترجاع المالي" 
+                             class="complaint-selection-card complaint-card p-3 sm:p-4 border border-gray-200 rounded-xl cursor-pointer hover:border-brand-gold/50 transition duration-150 flex items-start gap-2.5 sm:gap-3 bg-brand-bgLight/30">
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-emerald-50 text-emerald-500 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-credit-card text-base sm:text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xs sm:text-sm text-brand-grayDark">الدفع أو الاسترجاع المالي</h3>
+                                <p class="text-[10px] sm:text-xs text-brand-grayLight mt-1">مشكلة في السداد، تأخر استرداد المبالغ المالية لحسابك.</p>
+                            </div>
+                        </div>
+
+                        <!-- Option 4: Customer support behaviour -->
+                        <div data-category="خدمة العملاء والتعامل" 
+                             class="complaint-selection-card complaint-card p-3 sm:p-4 border border-gray-200 rounded-xl cursor-pointer hover:border-brand-gold/50 transition duration-150 flex items-start gap-2.5 sm:gap-3 bg-brand-bgLight/30">
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-comments text-base sm:text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xs sm:text-sm text-brand-grayDark">خدمة العملاء والتعامل</h3>
+                                <p class="text-[10px] sm:text-xs text-brand-grayLight mt-1">تأخر الردود، أو عدم تلبية الدعم للمساعدة المطلوبة.</p>
+                            </div>
+                        </div>
+
+                        <!-- Option 5: Tech issue on website -->
+                        <div data-category="مشكلة تقنية بالموقع" 
+                             class="complaint-selection-card complaint-card p-3 sm:p-4 border border-gray-200 rounded-xl cursor-pointer hover:border-brand-gold/50 transition duration-150 flex items-start gap-2.5 sm:gap-3 bg-brand-bgLight/30">
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-purple-50 text-purple-500 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-laptop-code text-base sm:text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xs sm:text-sm text-brand-grayDark">مشكلة تقنية في الموقع / التطبيق</h3>
+                                <p class="text-[10px] sm:text-xs text-brand-grayLight mt-1">خلل في إتمام الدفع، أو تعطل الموقع أثناء الطلب.</p>
+                            </div>
+                        </div>
+
+                        <!-- Option 6: Others -->
+                        <div data-category="أخرى / مقترحات" 
+                             class="complaint-selection-card complaint-card p-3 sm:p-4 border border-gray-200 rounded-xl cursor-pointer hover:border-brand-gold/50 transition duration-150 flex items-start gap-2.5 sm:gap-3 bg-brand-bgLight/30">
+                            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-slate-50 text-slate-500 flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-circle-question text-base sm:text-lg"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-xs sm:text-sm text-brand-grayDark">تصنيف آخر أو مقترح</h3>
+                                <p class="text-[10px] sm:text-xs text-brand-grayLight mt-1">شكوى عامة، اقتراح تطويري، أو أي أمر آخر ترغب بمشاركتنا إياه.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Internal selected check pointer to handle validation dynamically -->
+                    <input type="hidden" id="complaintCategoryInput" required>
+                    <div class="text-center text-xs text-brand-danger font-bold mt-2 hidden" id="complaintTypeError">
+                        * يرجى اختيار أحد التصنيفات أعلاه للمتابعة.
+                    </div>
+                </div>
+
+                <!-- ================== STEP 3: Detailed complaint info ================== -->
+                <div id="step-container-3" class="step-transition hidden">
+                    <div class="mb-5 sm:mb-6">
+                        <h2 class="text-base sm:text-lg font-bold text-brand-grayDark flex items-center gap-2 mb-1">
+                            <span class="w-6 h-6 sm:w-7 sm:h-7 bg-brand-gold/15 text-brand-gold rounded-full flex items-center justify-center text-xs sm:text-sm">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </span>
+                            صف لنا المشكلة بالتفصيل
+                        </h2>
+                        <p class="text-xs text-brand-grayLight mr-0 sm:mr-9">يرجى كتابة التفاصيل بدقة لضمان سرعة المعالجة والمباشرة من فريق الإدارة.</p>
+                    </div>
+
+                    <div class="space-y-3 sm:space-y-4 mr-0 sm:mr-9">
+                        <!-- Title of Issue -->
+                        <div class="space-y-1 sm:space-y-2">
+                            <label class="block text-xs sm:text-sm font-bold text-brand-grayDark" for="complaintTitle">عنوان موضوع الشكوى <span class="text-brand-danger">*</span></label>
+                            <input type="text" id="complaintTitle" required placeholder="مثال: تأخر في استلام الشحنة بعد الدفع"
+                                   class="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold outline-none transition duration-150 text-xs sm:text-sm">
+                        </div>
+
+                        <!-- Details Text Area -->
+                        <div class="space-y-1 sm:space-y-2">
+                            <label class="block text-xs sm:text-sm font-bold text-brand-grayDark" for="complaintText">شرح وتفاصيل المشكلة بالكامل <span class="text-brand-danger">*</span></label>
+                            <textarea id="complaintText" required rows="5" placeholder="يرجى كتابة التفاصيل بدقة هنا (ماذا حدث، التواريخ إن وجدت، والمطلوب لإتمام المعالجة وحل المشكلة لتنعم بتجربة ممتازة)..."
+                                      class="w-full px-3 sm:px-4 py-2.5 sm:py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-brand-gold/30 focus:border-brand-gold outline-none transition duration-150 text-xs sm:text-sm"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================== STEP 4: Review and Submit (Dynamic Official Format) ================== -->
+                <div id="step-container-4" class="step-transition hidden">
+                    <div class="mb-5 sm:mb-6">
+                        <h2 class="text-base sm:text-lg font-bold text-brand-grayDark flex items-center gap-2 mb-1">
+                            <span class="w-6 h-6 sm:w-7 sm:h-7 bg-brand-gold/15 text-brand-gold rounded-full flex items-center justify-center text-xs sm:text-sm">
+                                <i class="fa-solid fa-paper-plane"></i>
+                            </span>
+                            الخطوة الأخيرة: مراجعة الشكوى الرسمية
+                        </h2>
+                        <p class="text-xs text-brand-grayLight mr-0 sm:mr-9">قمنا بترتيب بياناتك وتنسيقها في نموذج إداري معتمد ورسمي للتعامل الفوري والآمن.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 mr-0 sm:mr-9">
+                        <div class="lg:col-span-2 space-y-2">
+                            <div class="flex justify-between items-center px-1">
+                                <label class="text-xs sm:text-sm font-bold text-brand-grayDark">معاينة نص الرسالة الرسمية:</label>
+                                <button type="button" id="copyTextBtn" class="text-xs text-brand-gold hover:text-brand-goldHover font-bold flex items-center gap-1 transition">
+                                    <i class="fa-regular fa-copy"></i>
+                                    نسخ النص
+                                </button>
+                            </div>
+                            <!-- Formatted preview textarea - styling for mobile readers -->
+                            <div class="relative">
+                                <textarea id="messagePreview" readonly rows="12" 
+                                          class="w-full px-3 sm:px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-xs font-mono text-brand-grayDark outline-none resize-none leading-relaxed"></textarea>
+                                <div class="absolute bottom-2 left-2 bg-brand-gold/10 text-brand-gold text-[9px] sm:text-xs font-bold px-2 py-0.5 rounded">
+                                    تنسيق إداري جاهز
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col justify-between bg-brand-bgLight/40 border border-brand-gold/20 p-4 sm:p-5 rounded-xl space-y-4">
+                            <div class="space-y-1 sm:space-y-2">
+                                <h4 class="font-bold text-xs sm:text-sm text-brand-grayDark flex items-center gap-1">
+                                    <i class="fa-solid fa-paper-plane text-brand-gold text-xs"></i>
+                                    اختر قناة الإرسال المباشرة:
+                                </h4>
+                                <p class="text-[10px] sm:text-xs text-brand-grayLight leading-relaxed">
+                                    سيتم نسخ النص تلقائياً وإدراج الرسالة الرسمية المنسقة مباشرة في التطبيق الذي تحدده للاستجابة السريعة من فريق الإشراف.
+                                </p>
+                            </div>
+
+                            <div class="space-y-2.5 pt-2">
+                                <!-- Send via WhatsApp Button -->
+                                <button type="button" id="sendWhatsAppBtn" 
+                                        class="w-full flex items-center justify-center gap-2 py-3 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white rounded-xl font-bold text-xs sm:text-sm transition duration-150 shadow-md shadow-emerald-500/20">
+                                    <i class="fa-brands fa-whatsapp text-lg"></i>
+                                    إرسال عبر واتساب الإدارة
+                                </button>
+
+                                <!-- Send via Email Button -->
+                                <button type="button" id="sendEmailBtn" 
+                                        class="w-full flex items-center justify-center gap-2 py-3 bg-brand-grayDark hover:bg-black active:scale-95 text-white rounded-xl font-bold text-xs sm:text-sm transition duration-150 shadow-md shadow-black/10">
+                                    <i class="fa-regular fa-envelope text-lg"></i>
+                                    إرسال للإيميل الرسمي
+                                </button>
+                            </div>
+
+                            <div class="border-t border-gray-100 pt-3 text-center">
+                                <span class="text-[10px] text-brand-grayLight block">
+                                    <i class="fa-solid fa-hourglass-half text-brand-gold"></i>
+                                    معدل معالجة الشكاوى: 4 - 24 ساعة
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Navigation Buttons inside Wizard -->
+                <div class="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-gray-100 flex justify-between items-center mr-0 sm:mr-9">
+                    <!-- Previous Button -->
+                    <button type="button" id="prevBtn" class="px-4 sm:px-5 py-2 sm:py-2.5 bg-gray-100 hover:bg-gray-200 text-brand-grayDark rounded-xl font-bold text-xs transition duration-150 disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        السابق
+                    </button>
+
+                    <!-- Feedback message for Copy button inside flow -->
+                    <span id="copyFeedback" class="text-xs text-brand-success font-bold hidden opacity-0 transition-opacity duration-300">
+                        <i class="fa-solid fa-check-double"></i> تم نسخ الشكوى بنجاح!
+                    </span>
+
+                    <!-- Next / Submit Button -->
+                    <button type="button" id="nextBtn" class="px-5 sm:px-6 py-2 sm:py-2.5 bg-brand-gold hover:bg-brand-goldHover text-brand-grayDark rounded-xl font-extrabold text-xs transition duration-150 shadow-md shadow-brand-gold/20 flex items-center gap-1">
+                        <span id="nextBtnText">التالي</span>
+                        <i class="fa-solid fa-chevron-left text-[10px]"></i>
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Trust badges section -->
+        <div class="mt-8 sm:mt-12 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 text-center">
+            <div class="p-4 bg-white rounded-xl border border-gray-100 shadow-sm">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 bg-brand-gold/10 rounded-full flex items-center justify-center text-brand-gold mx-auto mb-2 text-base sm:text-lg">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h4 class="font-bold text-xs sm:text-sm text-brand-grayDark">ضمان السرية والخصوصية</h4>
+                <p class="text-[10px] sm:text-xs text-brand-grayLight mt-1">تُعامل جميع تفاصيل شكواك بأعلى مستويات الخصوصية والسرية التامة من قِبل المشرفين.</p>
+            </div>
+
+            <div class="p-4 bg-white rounded-xl border border-gray-100 shadow-sm">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 bg-brand-gold/10 rounded-full flex items-center justify-center text-brand-gold mx-auto mb-2 text-base sm:text-lg">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <h4 class="font-bold text-xs sm:text-sm text-brand-grayDark">متابعة إدارية مباشرة</h4>
+                <p class="text-[10px] sm:text-xs text-brand-grayLight mt-1">تصل الشكاوى للجنة الإدارة العليا مباشرة لضمان الإنصاف وحل موضوعك بالكامل.</p>
+            </div>
+
+            <div class="p-4 bg-white rounded-xl border border-gray-100 shadow-sm">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 bg-brand-gold/10 rounded-full flex items-center justify-center text-brand-gold mx-auto mb-2 text-base sm:text-lg">
+                    <i class="fa-solid fa-seedling"></i>
+                </div>
+                <h4 class="font-bold text-xs sm:text-sm text-brand-grayDark">التزامنا الدائم بالتطوير</h4>
+                <p class="text-[10px] sm:text-xs text-brand-grayLight mt-1">ملاحظاتك ترسم ملامح سياستنا القادمة لتقديم خدمة اتصالات استثنائية.</p>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer of page -->
+    <footer class="bg-brand-grayDark text-gray-300 py-6 mt-12 sm:mt-16 text-xs text-center border-t border-gray-800">
+        <div class="max-w-5xl mx-auto px-4 space-y-3">
+            <p class="font-medium text-gray-400">© 2026 اهتمام للاتصالات - منصة سلة. جميع الحقوق محفوظة.</p>
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-2 sm:gap-4 text-[10px] text-gray-500">
+                <span>الرقم الضريبي: 310904052400003</span>
+                <span class="hidden sm:inline">•</span>
+                <span>السجل التجاري: 1011137909</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Official Store contact points 
+        const OFFICIAL_WHATSAPP = "966531878794";
+        const OFFICIAL_EMAIL = "info@ihtemam.com.sa";
+
+        let currentStep = 1;
+        const totalSteps = 4;
+        let selectedCategory = "";
+
+        // Elements mappings
+        const customerNameInput = document.getElementById('customerName');
+        const customerPhoneInput = document.getElementById('customerPhone');
+        const orderNumberInput = document.getElementById('orderNumber');
+        const complaintCategoryInput = document.getElementById('complaintCategoryInput');
+        const complaintTitleInput = document.getElementById('complaintTitle');
+        const complaintTextInput = document.getElementById('complaintText');
+        const messagePreview = document.getElementById('messagePreview');
+        const progressLine = document.getElementById('progress-line');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const nextBtnText = document.getElementById('nextBtnText');
+        const copyFeedback = document.getElementById('copyFeedback');
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Bind Click listeners to all complaint cards securely (Programmatic event binding - Safe from Salla)
+            const cards = document.querySelectorAll('.complaint-selection-card');
+            cards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    selectComplaintType(category, this);
+                });
+            });
+
+            // Bind Navigation buttons securely
+            nextBtn.addEventListener('click', nextStep);
+            prevBtn.addEventListener('click', prevStep);
+
+            // Bind Final stage utility actions securely
+            document.getElementById('copyTextBtn').addEventListener('click', copyMessageText);
+            document.getElementById('sendWhatsAppBtn').addEventListener('click', sendWhatsApp);
+            document.getElementById('sendEmailBtn').addEventListener('click', sendEmail);
+        });
+
+        // Handling visual card selection for complaint categories
+        function selectComplaintType(category, element) {
+            selectedCategory = category;
+            complaintCategoryInput.value = category;
+
+            // Clear state styling
+            document.querySelectorAll('.complaint-selection-card').forEach(card => {
+                card.classList.remove('complaint-card-active');
+            });
+
+            // Highlight chosen card dynamically
+            element.classList.add('complaint-card-active');
+            document.getElementById('complaintTypeError').classList.add('hidden');
+        }
+
+        // Stepper Navigation UX Engine with strict inputs validator
+        function nextStep() {
+            // STEP 1 Check
+            if (currentStep === 1) {
+                if (!customerNameInput.value.trim()) {
+                    customerNameInput.reportValidity();
+                    return;
+                }
+                if (!customerPhoneInput.value.trim() || !validateSaudiPhone(customerPhoneInput.value)) {
+                    customerPhoneInput.setCustomValidity("يرجى كتابة رقم جوال سعودي صحيح يبدأ بـ 05 أو 5 ويحتوي على 10 أرقام");
+                    customerPhoneInput.reportValidity();
+                    return;
+                } else {
+                    customerPhoneInput.setCustomValidity("");
+                }
+            }
+
+            // STEP 2 Check
+            if (currentStep === 2) {
+                if (!complaintCategoryInput.value) {
+                    document.getElementById('complaintTypeError').classList.remove('hidden');
+                    return;
+                }
+            }
+
+            // STEP 3 Check
+            if (currentStep === 3) {
+                if (!complaintTitleInput.value.trim()) {
+                    complaintTitleInput.reportValidity();
+                    return;
+                }
+                if (!complaintTextInput.value.trim()) {
+                    complaintTextInput.reportValidity();
+                    return;
+                }
+                
+                // Construct and load official admin structure text before review
+                buildFinalMessage();
+            }
+
+            // Move stepper forward safely
+            if (currentStep < totalSteps) {
+                document.getElementById(`step-container-${currentStep}`).classList.add('hidden');
+                currentStep++;
+                document.getElementById(`step-container-${currentStep}`).classList.remove('hidden');
+                updateStepperUI();
+            }
+        }
+
+        // Go Back a step in sequence
+        function prevStep() {
+            if (currentStep > 1) {
+                document.getElementById(`step-container-${currentStep}`).classList.add('hidden');
+                currentStep--;
+                document.getElementById(`step-container-${currentStep}`).classList.remove('hidden');
+                updateStepperUI();
+            }
+        }
+
+        // Standard validator check for Saudi phone numbering
+        function validateSaudiPhone(phone) {
+            const regex = /^(05|5|\+9665|9665)[0-9]{8}$/;
+            return regex.test(phone.trim());
+        }
+
+        // Stepper Interface Engine
+        function updateStepperUI() {
+            const progressPercent = ((currentStep - 1) / (totalSteps - 1)) * 100;
+            progressLine.style.width = `${progressPercent}%`;
+
+            for (let i = 1; i <= totalSteps; i++) {
+                const dot = document.getElementById(`step-dot-${i}`);
+                const lbl = document.getElementById(`step-lbl-${i}`);
+                
+                if (i < currentStep) {
+                    dot.classList.remove('bg-gray-200', 'text-brand-grayLight', 'bg-brand-gold', 'text-white');
+                    dot.classList.add('bg-brand-grayDark', 'text-white');
+                    dot.innerHTML = `<i class="fa-solid fa-check text-[10px] sm:text-xs"></i>`;
+                    lbl.classList.remove('text-brand-grayLight', 'font-medium');
+                    lbl.classList.add('text-brand-grayDark', 'font-bold');
+                } else if (i === currentStep) {
+                    dot.classList.remove('bg-gray-200', 'text-brand-grayLight', 'bg-brand-grayDark');
+                    dot.classList.add('bg-brand-gold', 'text-white');
+                    dot.innerHTML = i;
+                    lbl.classList.remove('text-brand-grayLight', 'font-medium');
+                    lbl.classList.add('text-brand-grayDark', 'font-bold');
+                } else {
+                    dot.classList.remove('bg-brand-gold', 'text-white', 'bg-brand-grayDark');
+                    dot.classList.add('bg-gray-200', 'text-brand-grayLight');
+                    dot.innerHTML = i;
+                    lbl.classList.remove('text-brand-grayDark', 'font-bold');
+                    lbl.classList.add('text-brand-grayLight', 'font-medium');
+                }
+            }
+
+            prevBtn.disabled = (currentStep === 1);
+            
+            if (currentStep === totalSteps) {
+                nextBtn.classList.add('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+            }
+        }
+
+        function buildFinalMessage() {
+            const orderNumText = orderNumberInput.value.trim() ? orderNumberInput.value.trim() : "غير محدد / شكوى عامة";
+            const ticketID = "IHT-" + Math.floor(100000 + Math.random() * 900000); 
+            const currentDate = new Date().toLocaleDateString('ar-SA');
+            const currentTime = new Date().toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+
+            const structuredMessage = 
+`━━━━━━━━━━━━━━━━━━━━━━━━━━
+📁 *بطاقة شكوى رسمية - اهتمام للاتصالات*
+━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📌 *مراجع العميل الأساسية:*
+• الاسم الكامل: *${customerNameInput.value.trim()}*
+• رقم الجوال: *${customerPhoneInput.value.trim()}*
+• رقم الطلب بالمتجر: *#${orderNumText}*
+
+──────────────────────────
+📂 *تصنيف وتفاصيل البلاغ:*
+• نوع الشكوى: *${selectedCategory}*
+• موضوع المشكلة: *${complaintTitleInput.value.trim()}*
+
+📝 *شرح المشكلة والملاحظات:*
+« ${complaintTextInput.value.trim()} »
+──────────────────────────
+
+🕒 *معلومات التوثيق الإداري:*
+• رقم التتبع التقديري: *${ticketID}*
+• تاريخ التقديم: *${currentDate}* في تمام الساعة *${currentTime}*
+• حالة التذكرة المقترحة: *معالجة فورية وعاجلة*
+
+⚠️ *ملاحظة للإدارة:* تم إنشاء وتوثيق هذه التذكرة آلياً عبر بوابة خدمة العملاء المعتمدة لضمان حقوق العميل وسرعة الاستجابة الإدارية.`;
+
+            messagePreview.value = structuredMessage;
+        }
+
+        // Copy generated ticket content text safely 
+        function copyMessageText() {
+            messagePreview.select();
+            messagePreview.setSelectionRange(0, 99999);
+            document.execCommand('copy');
+            
+            copyFeedback.classList.remove('hidden');
+            setTimeout(() => copyFeedback.classList.add('opacity-100'), 10);
+            
+            setTimeout(() => {
+                copyFeedback.classList.remove('opacity-100');
+                setTimeout(() => copyFeedback.classList.add('hidden'), 300);
+            }, 3000);
+        }
+
+        // Fire redirect API connection for WhatsApp
+        function sendWhatsApp() {
+            const finalMsg = encodeURIComponent(messagePreview.value);
+            const apiLink = `https://api.whatsapp.com/send?phone=${OFFICIAL_WHATSAPP}&text=${finalMsg}`;
+            window.open(apiLink, '_blank');
+        }
+
+        // Fire redirect mailto configuration for Email clients
+        function sendEmail() {
+            const subject = encodeURIComponent(`تذكرة شكوى رسمية [${selectedCategory}] - العميل: ${customerNameInput.value.trim()}`);
+            const body = encodeURIComponent(messagePreview.value);
+            const mailtoLink = `mailto:${OFFICIAL_EMAIL}?subject=${subject}&body=${body}`;
+            window.open(mailtoLink, '_blank');
+        }
+    </script>
+</body>
+</html>
